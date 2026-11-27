@@ -140,7 +140,7 @@ footer img{height:30px;width:auto;display:block;margin:0 auto 10px}
 
 @media(max-width:860px){.st{grid-template-columns:44px minmax(0,1fr)}.meta{grid-column:2}.now{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
- .rail{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:28px}
+ .rail{grid-template-columns:minmax(0,1fr)!important;gap:14px;margin-top:28px}
  .rail:before,.rail .fill{display:none}
  .rail li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;text-align:left;align-items:center}
  .dot{margin:0}
@@ -207,26 +207,28 @@ const PROJETO = {titulo:"Apartamento Ivan, Andressa, Davi e Bento", codigo:"Proj
 const ATUALIZADO = "27/11/2026";
 const ETAPAS = [
  {nome:"Levantamento", curto:"Levantamento", status:"done", prazo:"5 dias úteis após a visita",
-  desc:"Visita ao apartamento para medir e registrar tudo o que existe, depois passada a limpo pela equipe.",
+  desc:"Medidas, normas e condicionantes do imóvel, registradas na visita e passadas a limpo pela equipe.",
   eventos:[["19/11/2026","Visita técnica ao apartamento"],["27/11/2026","Levantamento passado a limpo e conferido"]],
   dados:[["Concluído em","27/11/2026"]]},
  {nome:"Briefing", curto:"Briefing", status:"done", prazo:"5 dias úteis",
-  desc:"Formulário de briefing, referências de cada ambiente e reunião para entender como vocês querem viver a casa.",
+  desc:"Programa de necessidades, referências, estilo, preferências e investimento: uma investigação aprofundada de como vocês querem viver a casa.",
   eventos:[["27/10/2026","Início do projeto e envio do formulário"],["13/11/2026","Formulário e referências recebidos"],["19/11/2026","Reunião de briefing no apartamento"]],
   dados:[["Concluído em","19/11/2026"]]},
  {nome:"Estudo preliminar", curto:"Estudo preliminar", status:"cur", prazo:"15 dias úteis",
-  desc:"A proposta de layout, marcenaria, mobiliário e materiais, que apresentamos e ajustamos com vocês.",
+  desc:"Visualização da proposta: layout, materiais, marcenaria e móveis soltos, com revisões ilimitadas.",
   revisoes:[
    {rev:"R00", status:"Finalização prevista", data:"11/12/2026", atual:1}
   ],
   eventos:[["23/11/2026","Início do estudo preliminar"],["11/12/2026","Finalização do estudo preliminar (R00)",1],["14 a 18/12","Reunião de apresentação",1]],
   dados:[["Revisão atual","R00"],["Aprovação","após a apresentação"]]},
  {nome:"Anteprojeto", curto:"Anteprojeto", status:"next", prazo:"10 dias úteis após a aprovação do estudo",
-  desc:"O estudo aprovado ganha definições de acabamentos, marcas e modelos de cada item.", eventos:[], dados:[["Início","após aprovação do estudo"]]},
+  desc:"Especificações finais, acendimentos e tomadas e marcenaria interna. Cada detalhe importa!", eventos:[], dados:[["Início","após aprovação do estudo"]]},
  {nome:"EVF", curto:"EVF", status:"next", prazo:"15 dias úteis",
-  desc:"Estudo de viabilidade financeira da obra, desenvolvido pela equipe de engenharia a partir do anteprojeto.", eventos:[], dados:[["Início","após aprovação do anteprojeto"]]},
+  desc:"Cabe no bolso? Orçamento estimativo com fornecedores reais e prazos reais, desenvolvido pela equipe de engenharia.", eventos:[], dados:[["Início","após aprovação do anteprojeto"]]},
  {nome:"Projeto executivo", curto:"Executivo", status:"next", prazo:"30 dias úteis",
-  desc:"Os cadernos técnicos com todos os detalhes para a obra: geral, ambientes, marcenaria e marmoraria.", eventos:[], dados:[["Início","após aprovação do EVF"]]}
+  desc:"Projeto não é plantinha: caderno geral, detalhamento dos ambientes, detalhes construtivos e cadernos separados por fornecedor.", eventos:[], dados:[["Início","após aprovação do EVF"]]},
+ {nome:"Obra", curto:"Obra", status:"next", extra:1, prazo:"opcional",
+  desc:"A execução da obra pode ser contratada com a Koira Construtora. Pela Koira Arquitetura, já estão incluídos o suporte remoto e duas visitas técnicas durante a obra.", eventos:[], dados:[["Início","após o projeto executivo"]]}
 ];
 const PROXIMO = {nome:"Reunião de apresentação do estudo preliminar", texto:"Prevista para a semana de 14 a 18/12. Vamos combinar o melhor dia com vocês para apresentar a proposta de layout, marcenaria, mobiliário e materiais."};
 const VERSAO_IMAGENS = "";
@@ -245,13 +247,13 @@ const ci=ETAPAS.findIndex(e=>e.status==="cur");
 const cur=ETAPAS[ci];
 const ra=(cur.revisoes||[]).find(r=>r.atual);
 $("curName").textContent=cur.nome+(ra?" · "+ra.rev:"");
-$("curText").textContent="Etapa "+(ci+1)+" de "+ETAPAS.length+(ra?". "+ra.status+": "+ra.data:"");
+$("curText").textContent="Etapa "+(ci+1)+" de "+ETAPAS.filter(e=>!e.extra).length+(ra?". "+ra.status+": "+ra.data:"");
 if(cur.revisoes)$("revs").innerHTML=cur.revisoes.map(r=>`<span class="rv${r.atual?" on":""}"><b>${esc(r.rev)}</b> ${esc(r.status.toLowerCase())} ${esc(r.data)}</span>`).join("");
 $("nextName").textContent=PROXIMO.nome;
 $("nextText").textContent=PROXIMO.texto;
 $("upd").textContent=ATUALIZADO;
 
-$("rail").insertAdjacentHTML("beforeend",ETAPAS.map((e,i)=>`<li class="${e.status}"><div class="dot">${e.status==="done"?"✓":i+1}</div><div><b>${esc(e.curto)}</b><span>${e.status==="done"?"concluído":e.status==="cur"?"em andamento":esc(e.prazo.split(" após")[0])}</span></div></li>`).join(""));
+$("rail").style.gridTemplateColumns=`repeat(${ETAPAS.length},minmax(0,1fr))`;$("rail").insertAdjacentHTML("beforeend",ETAPAS.map((e,i)=>`<li class="${e.status}"><div class="dot">${e.status==="done"?"✓":i+1}</div><div><b>${esc(e.curto)}</b><span>${e.status==="done"?"concluído":e.status==="cur"?"em andamento":esc(e.prazo.split(" após")[0])}</span></div></li>`).join(""));
 const f=$("fill");requestAnimationFrame(()=>{f.style.width=(84*ci/(ETAPAS.length-1))+"%"});
 
 const lab={done:"Concluída",cur:"Em andamento",next:"Próxima"};
@@ -260,7 +262,7 @@ $("stages").innerHTML=ETAPAS.map((e,i)=>`<article class="st ${e.status}">
  <div><h3>${esc(e.nome)}</h3><p class="desc">${esc(e.desc)}</p>
  ${e.revisoes?`<div class="revtab">${e.revisoes.map(r=>`<div class="${r.atual?"on":""}"><b>${esc(r.rev)}</b><span>${esc(r.status)}</span><time>${esc(r.data)}</time></div>`).join("")}</div>`:""}
  ${e.eventos.length?`<ul class="ev">${e.eventos.map(v=>`<li class="${v[2]?"prev":""}"><time>${esc(v[0]||"—")}</time><span>${esc(v[1])}${v[2]?" (previsão)":""}</span></li>`).join("")}</ul>`:""}</div>
- <div class="meta"><span class="tag">${lab[e.status]}</span><dl><dt>Prazo</dt><dd style="white-space:normal">${esc(e.prazo)}</dd>${e.dados.map(d=>`<dt>${esc(d[0])}</dt><dd style="white-space:normal">${esc(d[1])}</dd>`).join("")}</dl></div>
+ <div class="meta"><span class="tag">${e.extra?"Opcional":lab[e.status]}</span><dl><dt>Prazo</dt><dd style="white-space:normal">${esc(e.prazo)}</dd>${e.dados.map(d=>`<dt>${esc(d[0])}</dt><dd style="white-space:normal">${esc(d[1])}</dd>`).join("")}</dl></div>
 </article>`).join("");
 
 $("lede").textContent=PASTAS.length?VERSAO_IMAGENS+". Escolha um ambiente para ver as imagens.":"Aqui ficarão as imagens do projeto, organizadas por ambiente.";
